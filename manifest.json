@@ -1,0 +1,255 @@
+{
+ "albums": [
+  {
+   "name": "Journey of WSRO",
+   "items": [
+    {
+     "file": "a0_0.jpg",
+     "video": "CkMbonFTLfw",
+     "caption": ""
+    },
+    {
+     "file": "a0_1.jpg",
+     "video": "QREiXmRgmo4",
+     "caption": ""
+    },
+    {
+     "file": "a0_2.jpg",
+     "video": "UoktjftyStg",
+     "caption": ""
+    }
+   ]
+  },
+  {
+   "name": "Glimpse of Competitions",
+   "items": [
+    {
+     "file": "a1_0.jpg",
+     "video": "",
+     "caption": ""
+    },
+    {
+     "file": "a1_1.jpg",
+     "video": "",
+     "caption": ""
+    },
+    {
+     "file": "a1_2.jpg",
+     "video": "",
+     "caption": ""
+    },
+    {
+     "file": "a1_3.jpg",
+     "video": "",
+     "caption": ""
+    },
+    {
+     "file": "a1_4.jpg",
+     "video": "",
+     "caption": ""
+    },
+    {
+     "file": "a1_5.jpg",
+     "video": "",
+     "caption": ""
+    },
+    {
+     "file": "a1_6.jpg",
+     "video": "",
+     "caption": ""
+    },
+    {
+     "file": "a1_7.jpg",
+     "video": "",
+     "caption": ""
+    },
+    {
+     "file": "a1_8.jpg",
+     "video": "",
+     "caption": ""
+    },
+    {
+     "file": "a1_9.jpg",
+     "video": "",
+     "caption": ""
+    }
+   ]
+  },
+  {
+   "name": "Glimpse of Workshop",
+   "items": [
+    {
+     "file": "a2_0.jpg",
+     "video": "",
+     "caption": ""
+    },
+    {
+     "file": "a2_1.jpg",
+     "video": "",
+     "caption": ""
+    },
+    {
+     "file": "a2_2.jpg",
+     "video": "",
+     "caption": ""
+    },
+    {
+     "file": "a2_3.jpg",
+     "video": "",
+     "caption": ""
+    },
+    {
+     "file": "a2_4.jpg",
+     "video": "",
+     "caption": ""
+    },
+    {
+     "file": "a2_5.jpg",
+     "video": "",
+     "caption": ""
+    },
+    {
+     "file": "a2_6.jpg",
+     "video": "",
+     "caption": ""
+    },
+    {
+     "file": "a2_7.jpg",
+     "video": "",
+     "caption": ""
+    },
+    {
+     "file": "a2_8.jpg",
+     "video": "",
+     "caption": ""
+    },
+    {
+     "file": "a2_9.jpg",
+     "video": "",
+     "caption": ""
+    }
+   ]
+  },
+  {
+   "name": "Press Coverage",
+   "items": [
+    {
+     "file": "a3_0.jpg",
+     "video": "",
+     "caption": ""
+    },
+    {
+     "file": "a3_1.jpg",
+     "video": "",
+     "caption": ""
+    },
+    {
+     "file": "a3_2.jpg",
+     "video": "",
+     "caption": ""
+    },
+    {
+     "file": "a3_3.jpg",
+     "video": "",
+     "caption": ""
+    },
+    {
+     "file": "a3_4.jpg",
+     "video": "",
+     "caption": ""
+    },
+    {
+     "file": "a3_5.jpg",
+     "video": "",
+     "caption": ""
+    },
+    {
+     "file": "a3_6.jpg",
+     "video": "",
+     "caption": ""
+    },
+    {
+     "file": "a3_7.jpg",
+     "video": "",
+     "caption": ""
+    },
+    {
+     "file": "a3_8.jpg",
+     "video": "",
+     "caption": ""
+    },
+    {
+     "file": "a3_9.jpg",
+     "video": "",
+     "caption": ""
+    }
+   ]
+  }
+ ],
+ "sponsors": [
+  {
+   "file": "logo_0.img",
+   "name": "Partner 1"
+  },
+  {
+   "file": "logo_1.img",
+   "name": "Partner 2"
+  },
+  {
+   "file": "logo_2.img",
+   "name": "Partner 3"
+  },
+  {
+   "file": "logo_3.img",
+   "name": "Partner 4"
+  },
+  {
+   "file": "logo_4.img",
+   "name": "Partner 5"
+  },
+  {
+   "file": "logo_5.img",
+   "name": "Partner 6"
+  },
+  {
+   "file": "logo_6.img",
+   "name": "Partner 7"
+  },
+  {
+   "file": "logo_7.img",
+   "name": "Partner 8"
+  },
+  {
+   "file": "logo_8.img",
+   "name": "Partner 9"
+  },
+  {
+   "file": "logo_9.img",
+   "name": "Partner 10"
+  },
+  {
+   "file": "logo_10.img",
+   "name": "Partner 11"
+  },
+  {
+   "file": "logo_11.img",
+   "name": "Partner 12"
+  },
+  {
+   "file": "logo_12.img",
+   "name": "Partner 13"
+  },
+  {
+   "file": "logo_13.img",
+   "name": "Partner 14"
+  },
+  {
+   "file": "logo_14.img",
+   "name": "Partner 15"
+  },
+  {
+   "file": "logo_15.img",
+   "name": "Partner 16"
+  }
+ ]
+}
