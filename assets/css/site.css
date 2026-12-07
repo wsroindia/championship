@@ -637,3 +637,40 @@ html,body{overflow-x:clip}
 .res-row .medal{font-size:1.4rem;width:30px;text-align:center}
 .res-row b{display:block;font-size:.93rem}
 .res-row small{color:var(--mute);font-size:.8rem}
+
+/* ---------- Cash prize claim form ---------- */
+.claim-box{max-width:780px;margin:-70px auto 0;position:relative;z-index:2}
+.claim-card{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 30px 60px -40px rgba(11,23,54,.45);padding:30px 32px;margin-bottom:22px}
+.claim-load{display:flex;gap:12px;align-items:center;justify-content:center;padding:30px;color:var(--mute)}
+.spin{width:22px;height:22px;border:3px solid var(--blue-l);border-top-color:var(--blue);border-radius:50%;animation:spin 1s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.claim-hi{display:flex;gap:16px;align-items:center;margin-bottom:6px}
+.claim-hi .medal{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:28px;background:linear-gradient(135deg,#FFE7A3,#F5B631);box-shadow:0 10px 24px -12px #F5B631}
+.claim-hi h2{font:800 1.35rem var(--font-h);margin:0}.claim-hi p{margin:2px 0 0;color:var(--mute)}
+.claim-sec{font:700 .78rem var(--font-h);letter-spacing:.08em;text-transform:uppercase;color:var(--blue);margin:26px 0 12px;display:flex;align-items:center;gap:10px}
+.claim-sec:after{content:"";flex:1;height:1px;background:var(--line)}
+.team-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.team-opt{position:relative;border:2px solid var(--field);border-radius:16px;padding:14px 16px;cursor:pointer;transition:.2s;background:var(--card)}
+.team-opt:hover{border-color:var(--blue)}
+.team-opt.on{border-color:var(--red);background:var(--red-l);box-shadow:0 10px 26px -18px var(--red)}
+.team-opt.done{opacity:.6;cursor:not-allowed;background:var(--bg)}
+.team-opt b{display:block;font:700 .98rem var(--font-h);padding-right:44px;word-break:break-all}
+.team-opt small{display:block;color:var(--mute);margin-top:2px}
+.team-opt .pos{position:absolute;top:12px;right:12px;font:800 .75rem var(--font-h);padding:3px 9px;border-radius:99px;background:#FFF4D6;color:#9A6B00}
+.team-opt .amt{margin-top:8px;font:700 .95rem var(--font-h);color:var(--ok,#15803d)}
+.team-opt .ok{margin-top:8px;font:600 .82rem var(--font-h);color:#15803d}
+.claim-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.claim-grid .full{grid-column:1/-1}
+@media(max-width:640px){.claim-grid{grid-template-columns:1fr}.claim-card{padding:22px 18px}.claim-box{margin-top:-50px}}
+.field .hint{font-size:.8rem;color:var(--mute);margin-top:5px}
+.field .hint.good{color:#15803d;font-weight:600}.field .hint.bad{color:var(--red)}
+.drop{display:block;border:2px dashed var(--field);border-radius:16px;padding:22px;text-align:center;cursor:pointer;transition:.2s;background:var(--bg)}
+.drop:hover,.drop.over{border-color:var(--blue);background:var(--blue-l)}
+.drop img{max-height:180px;border-radius:10px;margin:0 auto 10px;display:block}
+.drop .big{font-size:30px}
+.claim-agree{display:flex;gap:10px;align-items:flex-start;margin-top:18px;font-size:.93rem;color:var(--ink-2)}
+.claim-agree input{width:18px;height:18px;margin-top:2px;accent-color:var(--red)}
+.claim-err{background:var(--red-l);color:var(--red-d);border-radius:12px;padding:12px 14px;margin-top:16px;font-weight:600}
+.claim-done{text-align:center;padding:16px 6px}
+.claim-done .tick{width:74px;height:74px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;font-size:36px;background:#E8F7EE;color:#15803d}
+.claim-done h2{font:800 1.4rem var(--font-h);margin:0 0 6px}
