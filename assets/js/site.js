@@ -46,12 +46,12 @@
   /* ---------- formatting ---------- */
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   function d(s) { if (!s) return null; var p = String(s).slice(0, 10).split('-'); return p.length === 3 ? { y: +p[0], m: +p[1] - 1, d: +p[2] } : null; }
-  function fmtDate(s) { var x = d(s); return x ? x.d + ' ' + MON[x.m] + ' ' + x.y : ''; }
+  function p2(n) { return (n < 10 ? '0' : '') + n; }
+  function fmtDate(s) { var x = d(s); return x ? p2(x.d) + '/' + p2(x.m + 1) + '/' + x.y : ''; }
   function fmtRange(a, b) {
     var x = d(a), y = d(b);
     if (!x) return 'Date to be announced';
     if (!y || a === b) return fmtDate(a);
-    if (x.y === y.y && x.m === y.m) return x.d + '–' + y.d + ' ' + MON[x.m] + ' ' + x.y;
     return fmtDate(a) + ' – ' + fmtDate(b);
   }
   function inr(n) { return '₹' + (Number(n) || 0).toLocaleString('en-IN'); }
@@ -790,6 +790,107 @@
     (function loop() { rx += (x - rx) * .18; ry += (y - ry) * .18; ring.style.transform = 'translate(' + rx + 'px,' + ry + 'px)'; requestAnimationFrame(loop); })();
   }
 
+
+  /* ---------- Cash prize claim (private link from email) ---------- */
+  P.claim = function () {
+    var box = $('#cBox'), t = qs('t'), D = null, pick = '', file = null;
+    var card = function (h) { box.innerHTML = '<div class="claim-card">' + h + '</div>'; };
+    var fail = function (m) { card('<div class="claim-done"><div class="tick" style="background:var(--red-l);color:var(--red)">!</div><h2>Link not valid</h2><p class="muted">' + esc(m) + '</p></div>'); };
+    if (!t) return fail('Please open the link from the email WSRO sent to the registered coach email.');
+    apiGet('claim', { t: t }).then(function (d) { D = d; draw(); }).catch(function (e) { fail(e.message); });
+    function inr2(n) { return n ? '₹' + Number(n).toLocaleString('en-IN') : ''; }
+    function draw(msg) {
+      var open = D.wins.filter(function (w) { return !w.done; });
+      if (!pick && open.length) pick = open[0].team;
+      var head = '<div class="claim-hi"><div class="medal">🏆</div><div><h2>Congratulations' + (D.coach ? ', ' + esc(D.coach) : '') + '!</h2><p>' + esc(D.event) + '</p></div></div>';
+      if (!open.length) {
+        return card(head + '<div class="claim-done"><div class="tick">✓</div><h2>All done</h2><p class="muted">Bank details have been received for every winning team on this link. The prize amount will be credited to the account given.</p>' +
+          D.wins.map(function (w) { return '<p style="margin:4px 0"><b>' + esc(w.team) + '</b> · ' + esc(w.category) + ' — submitted ' + esc(fmtDT(w.doneAt)) + '</p>'; }).join('') +
+          '<p class="muted" style="margin-top:14px">Need a correction? Write to ' + esc(D.support) + '</p></div>');
+      }
+      var h = head + '<div class="claim-sec">1 · Select winning team code</div><div class="team-pick">' + D.wins.map(function (w) {
+        return '<div class="team-opt' + (w.done ? ' done' : '') + (pick === w.team ? ' on' : '') + '" data-team="' + esc(w.team) + '"><span class="pos">' + esc(w.position) + '</span><b>' + esc(w.team) + '</b><small>' + esc(w.category) + (w.teamName ? ' · ' + esc(w.teamName) : '') + '</small>' +
+          (w.done ? '<div class="ok">✓ Already submitted</div>' : (w.amount ? '<div class="amt">' + inr2(w.amount) + '</div>' : '')) + '</div>';
+      }).join('') + '</div><p class="muted" style="font-size:.85rem;margin-top:8px">Only one form per team. A team code that has already been submitted cannot be submitted again.</p>' +
+      '<form id="cf" novalidate><div class="claim-sec">2 · Confirm your email</div><div class="claim-grid"><div class="field full"><label>Registered email <span class="req">*</span></label><input id="cEmail" type="email" placeholder="' + esc(D.emailHint) + '" autocomplete="email"><div class="hint">Use the email given at registration (' + esc(D.emailHint) + ').</div></div></div>' +
+      '<div class="claim-sec">3 · Bank account details</div><div class="claim-grid">' +
+      '<div class="field"><label>IFSC code <span class="req">*</span></label><input id="cIfsc" maxlength="11" placeholder="e.g. SBIN0001234" style="text-transform:uppercase"><div class="hint" id="cIfscH">Bank and branch fill in automatically.</div></div>' +
+      '<div class="field"><label>Name of bank <span class="req">*</span></label><input id="cBank" placeholder="e.g. SBI, ICICI, HDFC"></div>' +
+      '<div class="field full"><label>Branch name <span class="req">*</span></label><input id="cBranch"></div>' +
+      '<div class="field full"><label>Name of account holder (as per passbook) <span class="req">*</span></label><input id="cHolder"></div>' +
+      '<div class="field"><label>Account number <span class="req">*</span></label><input id="cAcc" inputmode="numeric" autocomplete="off"></div>' +
+      '<div class="field"><label>Confirm account number <span class="req">*</span></label><input id="cAcc2" inputmode="numeric" autocomplete="off"><div class="hint" id="cAccH"></div></div>' +
+      '<div class="field"><label>Account holder contact number <span class="req">*</span></label><input id="cPhone" inputmode="tel" placeholder="10-digit mobile"></div></div>' +
+      '<div class="claim-sec">4 · Passbook photo</div><label class="drop" id="cDrop"><input type="file" id="cFile" accept="image/*,application/pdf" hidden><div id="cDropIn"><div class="big">📷</div><b>Upload a clear photo of the passbook details page</b><div class="muted" style="font-size:.85rem">JPG, PNG or PDF · max 10 MB · tap to take a photo on mobile</div></div></label>' +
+      '<label class="claim-agree"><input type="checkbox" id="cAgree"><span>I confirm these details are correct and the prize for the selected team may be credited to this account. Only one member per team is submitting.</span></label>' +
+      (msg ? '<div class="claim-err">' + esc(msg) + '</div>' : '') +
+      '<button class="btn btn-red btn-lg" id="cGo" style="margin-top:20px;width:100%">Submit details ' + I.arrow + '</button></form>';
+      card(h);
+      $$('.team-opt').forEach(function (el) { el.onclick = function () { if (el.classList.contains('done')) return; pick = el.getAttribute('data-team'); $$('.team-opt').forEach(function (x) { x.classList.toggle('on', x === el); }); }; });
+      var ifsc = $('#cIfsc');
+      ifsc.oninput = function () {
+        var v = ifsc.value.toUpperCase().replace(/\s/g, ''); ifsc.value = v; var hn = $('#cIfscH');
+        if (v.length < 11) { hn.className = 'hint'; hn.textContent = 'Bank and branch fill in automatically.'; return; }
+        if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(v)) { hn.className = 'hint bad'; hn.textContent = 'This does not look like an IFSC code.'; return; }
+        hn.className = 'hint'; hn.textContent = 'Looking up…';
+        fetch('https://ifsc.razorpay.com/' + v).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (b) {
+          if (b.BANK) $('#cBank').value = b.BANK; if (b.BRANCH) $('#cBranch').value = b.BRANCH + (b.CITY ? ', ' + b.CITY : '');
+          hn.className = 'hint good'; hn.textContent = '✓ ' + (b.BANK || '') + ' — ' + (b.BRANCH || '');
+        }).catch(function () { hn.className = 'hint'; hn.textContent = 'Could not look up this IFSC — please type the bank and branch.'; });
+      };
+      var acc = function () { var a = $('#cAcc').value.replace(/\s/g, ''), b = $('#cAcc2').value.replace(/\s/g, ''), hn = $('#cAccH'); if (!b) { hn.textContent = ''; return; } hn.className = 'hint ' + (a === b ? 'good' : 'bad'); hn.textContent = a === b ? '✓ Account numbers match' : 'Account numbers do not match'; };
+      $('#cAcc').oninput = acc; $('#cAcc2').oninput = acc;
+      var drop = $('#cDrop'), fi = $('#cFile');
+      ['dragover', 'dragenter'].forEach(function (e) { drop.addEventListener(e, function (ev) { ev.preventDefault(); drop.classList.add('over'); }); });
+      ['dragleave', 'drop'].forEach(function (e) { drop.addEventListener(e, function (ev) { ev.preventDefault(); drop.classList.remove('over'); if (e === 'drop' && ev.dataTransfer.files[0]) take(ev.dataTransfer.files[0]); }); });
+      fi.onchange = function () { if (fi.files[0]) take(fi.files[0]); };
+      if (file) show();
+      $('#cf').onsubmit = function (e) { e.preventDefault(); send(); };
+    }
+    function show() { $('#cDropIn').innerHTML = (file.mime === 'application/pdf' ? '<div class="big">📄</div>' : '<img src="data:' + file.mime + ';base64,' + file.b64 + '" alt="Passbook">') + '<b>' + esc(file.name) + '</b><div class="muted" style="font-size:.85rem">Tap to change</div>'; }
+    function take(f) {
+      if (f.size > 10 * 1024 * 1024) return alert('File is larger than 10 MB');
+      var rd = new FileReader();
+      if (f.type === 'application/pdf') { rd.onload = function () { file = { name: f.name, mime: f.type, b64: String(rd.result).split(',')[1] }; show(); }; return rd.readAsDataURL(f); }
+      if (!/^image\//.test(f.type)) return alert('Please upload a photo or PDF');
+      rd.onload = function () {
+        var img = new Image();
+        img.onload = function () {
+          var k = Math.min(1, 1800 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+          c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          file = { name: f.name.replace(/\.\w+$/, '') + '.jpg', mime: 'image/jpeg', b64: c.toDataURL('image/jpeg', .85).split(',')[1] }; show();
+        };
+        img.onerror = function () { file = { name: f.name, mime: f.type || 'image/jpeg', b64: String(rd.result).split(',')[1] }; show(); };
+        img.src = rd.result;
+      };
+      rd.readAsDataURL(f);
+    }
+    function send() {
+      var v = function (id) { return ($('#' + id).value || '').trim(); }, err = '';
+      if (!pick) err = 'Please select your winning team code.';
+      else if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('cEmail'))) err = 'Please enter the registered email.';
+      else if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(v('cIfsc'))) err = 'Please check the IFSC code.';
+      else if (!v('cBank') || !v('cBranch') || !v('cHolder')) err = 'Please fill bank name, branch and account holder name.';
+      else if (!/^\d{6,20}$/.test(v('cAcc').replace(/\s/g, ''))) err = 'Account number should be 6–20 digits.';
+      else if (v('cAcc').replace(/\s/g, '') !== v('cAcc2').replace(/\s/g, '')) err = 'Account numbers do not match.';
+      else if (!/^\+?\d{10,13}$/.test(v('cPhone').replace(/[\s-]/g, ''))) err = 'Please enter a valid contact number.';
+      else if (!file) err = 'Please upload the passbook photo.';
+      else if (!$('#cAgree').checked) err = 'Please tick the confirmation.';
+      var old = $('.claim-err'); if (old) old.remove();
+      if (err) { var d = document.createElement('div'); d.className = 'claim-err'; d.textContent = err; $('#cGo').before(d); return; }
+      var btn = $('#cGo'); btn.disabled = true; btn.innerHTML = '<span class="spin" style="width:18px;height:18px;border-width:2px"></span> Submitting…';
+      apiPost({ action: 'claimSubmit', t: t, team: pick, email: v('cEmail'), ifsc: v('cIfsc'), bank: v('cBank'), branch: v('cBranch'), holder: v('cHolder'),
+        account: v('cAcc'), phone: v('cPhone'), file: file, agree: true }).then(function () {
+        D.wins.forEach(function (w) { if (w.team === pick) { w.done = true; w.doneAt = ''; } });
+        var left = D.wins.filter(function (w) { return !w.done; }).length, done = pick; pick = ''; file = null;
+        card('<div class="claim-done"><div class="tick">✓</div><h2>Details received for ' + esc(done) + '</h2><p class="muted">Thank you! A confirmation has been emailed. The prize amount will be credited to this account.</p>' +
+          (left ? '<button class="btn btn-red" id="cNext" style="margin-top:14px">Fill the form for your other winning team (' + left + ' left)</button>' : '') + '</div>');
+        if (left) $('#cNext').onclick = function () { draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+      }).catch(function (e) { btn.disabled = false; btn.innerHTML = 'Submit details ' + I.arrow; var d = document.createElement('div'); d.className = 'claim-err'; d.textContent = e.message; btn.before(d); });
+    }
+    function fmtDT(s) { return fmtDate(s) + (String(s).length > 11 ? ' ' + String(s).slice(11, 16) : ''); }
+  };
+
   /* ---------- boot ---------- */
   document.addEventListener('DOMContentLoaded', function () {
     header(); theme(); reveal(document); video(); enquiryForms(); cartBadge();
@@ -801,11 +902,12 @@
       if (s.brochure) $$('[data-brochure]').forEach(function (a) { a.href = s.brochure; a.classList.remove('hide'); });
       if (P[page] && ['event', 'gallery', 'verify', 'register'].indexOf(page) < 0) P[page](s);
       else if (page !== 'off' && ['event', 'gallery', 'verify', 'register'].indexOf(page) >= 0) P[page]();
+      if (page === 'claim') P.claim();
     }).catch(function () {
       renderSponsors([]);
       if (['home', 'competitions'].indexOf(page) >= 0 && $('#events')) $('#events').innerHTML = emptyEvents();
       if (page === 'national') P.national({ events: [] });
-      if (['event', 'gallery', 'verify', 'register'].indexOf(page) >= 0) P[page]();
+      if (['event', 'gallery', 'verify', 'register', 'claim'].indexOf(page) >= 0) P[page]();
       if (page === 'shop' || page === 'product' || page === 'checkout') { var bx = $('#products') || $('#prBox') || $('#coBox'); if (bx) bx.innerHTML = '<div class="empty"><div class="big">🧰</div><h3>The shop is loading slowly</h3><p class="muted">Please refresh, or call us to order.</p></div>'; }
       var gp = $('#galPrev'); if (gp && gp.closest('[data-section]')) gp.closest('[data-section]').classList.add('hide');
     });
