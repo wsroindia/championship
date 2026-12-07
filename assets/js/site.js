@@ -808,11 +808,12 @@
           D.wins.map(function (w) { return '<p style="margin:4px 0"><b>' + esc(w.team) + '</b> · ' + esc(w.category) + ' — submitted ' + esc(fmtDT(w.doneAt)) + '</p>'; }).join('') +
           '<p class="muted" style="margin-top:14px">Need a correction? Write to ' + esc(D.support) + '</p></div>');
       }
+      if (!D.sid) return verify(head);
       var h = head + '<div class="claim-sec">1 · Select winning team code</div><div class="team-pick">' + D.wins.map(function (w) {
         return '<div class="team-opt' + (w.done ? ' done' : '') + (pick === w.team ? ' on' : '') + '" data-team="' + esc(w.team) + '"><span class="pos">' + esc(w.position) + '</span><b>' + esc(w.team) + '</b><small>' + esc(w.category) + (w.teamName ? ' · ' + esc(w.teamName) : '') + '</small>' +
           (w.done ? '<div class="ok">✓ Already submitted</div>' : (w.amount ? '<div class="amt">' + inr2(w.amount) + '</div>' : '')) + '</div>';
       }).join('') + '</div><p class="muted" style="font-size:.85rem;margin-top:8px">Only one form per team. A team code that has already been submitted cannot be submitted again.</p>' +
-      '<form id="cf" novalidate><div class="claim-sec">2 · Confirm your email</div><div class="claim-grid"><div class="field full"><label>Registered email <span class="req">*</span></label><input id="cEmail" type="email" placeholder="' + esc(D.emailHint) + '" autocomplete="email"><div class="hint">Use the email given at registration (' + esc(D.emailHint) + ').</div></div></div>' +
+      '<form id="cf" novalidate><div class="claim-sec">2 · Verified email</div><div class="claim-grid"><div class="field full"><input id="cEmail" type="email" value="' + esc(D.email) + '" readonly style="background:var(--bg)"><div class="hint good">✓ Verified with the code sent to this email</div></div></div>' +
       '<div class="claim-sec">3 · Bank account details</div><div class="claim-grid">' +
       '<div class="field"><label>IFSC code <span class="req">*</span></label><input id="cIfsc" maxlength="11" placeholder="e.g. SBIN0001234" style="text-transform:uppercase"><div class="hint" id="cIfscH">Bank and branch fill in automatically.</div></div>' +
       '<div class="field"><label>Name of bank <span class="req">*</span></label><input id="cBank" placeholder="e.g. SBI, ICICI, HDFC"></div>' +
@@ -879,14 +880,42 @@
       var old = $('.claim-err'); if (old) old.remove();
       if (err) { var d = document.createElement('div'); d.className = 'claim-err'; d.textContent = err; $('#cGo').before(d); return; }
       var btn = $('#cGo'); btn.disabled = true; btn.innerHTML = '<span class="spin" style="width:18px;height:18px;border-width:2px"></span> Submitting…';
-      apiPost({ action: 'claimSubmit', t: t, team: pick, email: v('cEmail'), ifsc: v('cIfsc'), bank: v('cBank'), branch: v('cBranch'), holder: v('cHolder'),
+      apiPost({ action: 'claimSubmit', t: t, sid: D.sid, team: pick, email: v('cEmail'), ifsc: v('cIfsc'), bank: v('cBank'), branch: v('cBranch'), holder: v('cHolder'),
         account: v('cAcc'), phone: v('cPhone'), file: file, agree: true }).then(function () {
         D.wins.forEach(function (w) { if (w.team === pick) { w.done = true; w.doneAt = ''; } });
         var left = D.wins.filter(function (w) { return !w.done; }).length, done = pick; pick = ''; file = null;
         card('<div class="claim-done"><div class="tick">✓</div><h2>Details received for ' + esc(done) + '</h2><p class="muted">Thank you! A confirmation has been emailed. The prize amount will be credited to this account.</p>' +
           (left ? '<button class="btn btn-red" id="cNext" style="margin-top:14px">Fill the form for your other winning team (' + left + ' left)</button>' : '') + '</div>');
         if (left) $('#cNext').onclick = function () { draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
-      }).catch(function (e) { btn.disabled = false; btn.innerHTML = 'Submit details ' + I.arrow; var d = document.createElement('div'); d.className = 'claim-err'; d.textContent = e.message; btn.before(d); });
+      }).catch(function (e) {
+        if (/verification has expired/i.test(e.message)) { D.sid = ''; draw(); return; }
+        btn.disabled = false; btn.innerHTML = 'Submit details ' + I.arrow; var d = document.createElement('div'); d.className = 'claim-err'; d.textContent = e.message; btn.before(d);
+      });
+    }
+    function verify(head) {
+      card(head + '<div class="claim-sec">Step 1 · Verify your registered email</div>' +
+        '<p class="muted" style="margin:0 0 14px">For safety, we send a 6-digit code to the email used at registration (' + esc(D.emailHint) + '). Only that inbox can open this form.</p>' +
+        '<div class="claim-grid"><div class="field full"><label>Registered email <span class="req">*</span></label><input id="vEmail" type="email" autocomplete="email" placeholder="' + esc(D.emailHint) + '" value="' + esc(D.email || '') + '"></div></div>' +
+        '<button class="btn btn-red" id="vSend" style="margin-top:14px">Send code</button>' +
+        '<div id="vStep2" class="' + (D.codeSent ? '' : 'hide') + '" style="margin-top:22px"><div class="claim-grid"><div class="field full"><label>6-digit code from your email <span class="req">*</span></label>' +
+        '<input id="vCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="••••••" style="font:800 1.6rem var(--font-h);letter-spacing:.5em;text-align:center"><div class="hint">Check spam / promotions if it is not in the inbox. Valid for 10 minutes.</div></div></div>' +
+        '<button class="btn btn-red" id="vGo" style="margin-top:14px;width:100%">Verify &amp; open form ' + I.arrow + '</button></div><div id="vMsg"></div>');
+      var msg = function (m, ok) { $('#vMsg').innerHTML = m ? '<div class="claim-err"' + (ok ? ' style="background:#E8F7EE;color:#15803d"' : '') + '>' + esc(m) + '</div>' : ''; };
+      $('#vSend').onclick = function () {
+        var e = $('#vEmail').value.trim(), b = this; if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return msg('Please enter the registered email.');
+        b.disabled = true; b.textContent = 'Sending…'; msg('');
+        apiPost({ action: 'claimOtp', t: t, email: e }).then(function () {
+          D.email = e; D.codeSent = true; $('#vStep2').classList.remove('hide'); msg('Code sent to ' + D.emailHint + '.', true); $('#vCode').focus();
+          var n = 60; b.textContent = 'Resend in 60s'; var iv = setInterval(function () { n--; if (n <= 0) { clearInterval(iv); b.disabled = false; b.textContent = 'Resend code'; } else b.textContent = 'Resend in ' + n + 's'; }, 1000);
+        }).catch(function (er) { b.disabled = false; b.textContent = 'Send code'; msg(er.message); });
+      };
+      $('#vGo').onclick = function () {
+        var code = $('#vCode').value.replace(/\D/g, ''), b = $('#vGo'); if (b.disabled) return; if (code.length !== 6) return msg('Enter the 6-digit code.');
+        b.disabled = true; msg('');
+        apiPost({ action: 'claimVerify', t: t, code: code }).then(function (r) { D.sid = r.sid; draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); })
+          .catch(function (er) { b.disabled = false; msg(er.message); });
+      };
+      $('#vCode').oninput = function () { this.value = this.value.replace(/\D/g, '').slice(0, 6); if (this.value.length === 6) $('#vGo').click(); };
     }
     function fmtDT(s) { return fmtDate(s) + (String(s).length > 11 ? ' ' + String(s).slice(11, 16) : ''); }
   };
