@@ -895,6 +895,7 @@
   document.addEventListener('DOMContentLoaded', function () {
     header(); theme(); reveal(document); video(); enquiryForms(); cartBadge();
     var y = $('#year'); if (y) y.textContent = new Date().getFullYear();
+    if (page === 'claim') P.claim();
     var needsSite = ['home', 'competitions', 'national', 'about', 'sponsors', 'workshop', 'contact', 'gallery', 'verify', 'event', 'register', 'legal'];
     site().then(function (s) {
       CT = s.contacts || null; COMPS = {}; (s.comps || []).forEach(function (x) { COMPS[x.type] = x.open; });
@@ -902,12 +903,11 @@
       if (s.brochure) $$('[data-brochure]').forEach(function (a) { a.href = s.brochure; a.classList.remove('hide'); });
       if (P[page] && ['event', 'gallery', 'verify', 'register'].indexOf(page) < 0) P[page](s);
       else if (page !== 'off' && ['event', 'gallery', 'verify', 'register'].indexOf(page) >= 0) P[page]();
-      if (page === 'claim') P.claim();
     }).catch(function () {
       renderSponsors([]);
       if (['home', 'competitions'].indexOf(page) >= 0 && $('#events')) $('#events').innerHTML = emptyEvents();
       if (page === 'national') P.national({ events: [] });
-      if (['event', 'gallery', 'verify', 'register', 'claim'].indexOf(page) >= 0) P[page]();
+      if (['event', 'gallery', 'verify', 'register'].indexOf(page) >= 0) P[page]();
       if (page === 'shop' || page === 'product' || page === 'checkout') { var bx = $('#products') || $('#prBox') || $('#coBox'); if (bx) bx.innerHTML = '<div class="empty"><div class="big">🧰</div><h3>The shop is loading slowly</h3><p class="muted">Please refresh, or call us to order.</p></div>'; }
       var gp = $('#galPrev'); if (gp && gp.closest('[data-section]')) gp.closest('[data-section]').classList.add('hide');
     });
